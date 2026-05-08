@@ -1,0 +1,25 @@
+{
+  "name": "pixijs-page-transition",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "tsc && vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource/press-start-2p": "^5.2.7",
+    "@fontsource/rye": "^5.2.7",
+    "gsap": "^3.15.0",
+    "html2canvas": "^1.4.1",
+    "pixi.js": "^8.18.1"
+  },
+  "devDependencies": {
+    "@types/node": "^25.6.2",
+    "playwright": "^1.59.1",
+    "typescript": "^6.0.3",
+    "vite": "^8.0.11"
+  }
+}
