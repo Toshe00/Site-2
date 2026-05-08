@@ -308,18 +308,7 @@ export class PixelWorld {
   }
 
   private drawHeroShade() {
-    const rect = this.sceneRect;
-    const g = this.heroShade;
-
-    g.clear();
-    g.rect(rect.left, rect.top, rect.width, rect.height).fill({
-      color: 0x050713,
-      alpha: 0.3,
-    });
-    g.rect(rect.left, rect.top, rect.width * 0.58, rect.height).fill({
-      color: 0x030511,
-      alpha: 0.42,
-    });
+    this.heroShade.clear();
   }
 
   private drawDocsScene() {

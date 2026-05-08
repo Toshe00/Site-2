@@ -170,13 +170,14 @@ button {
 
 .top-menu {
   position: absolute;
-  top: 40px;
+  top: 36px;
   right: 0;
   left: 0;
   z-index: 4;
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 28px;
   min-height: 0;
   padding: 0;
 }
@@ -212,9 +213,9 @@ button {
 .nav-links {
   display: flex;
   justify-content: center;
-  gap: 20px;
+  gap: 28px;
   min-width: 0;
-  transform: translateX(-54px);
+  transform: none;
 }
 
 .nav-links button {
@@ -251,14 +252,12 @@ button {
 }
 
 .github-button {
-  position: absolute;
-  top: -8px;
-  right: clamp(42px, 26.4%, 300px);
+  position: static;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 112px;
-  min-height: 33px;
+  min-height: 34px;
   border: 2px solid rgba(255, 47, 142, 0.86);
   border-radius: 0;
   color: #fff6ff;
@@ -304,9 +303,9 @@ button {
 
 .hero-copy {
   position: absolute;
-  top: 201px;
-  left: 42px;
-  width: min(410px, calc(100% - 64px));
+  top: clamp(176px, 33vh, 306px);
+  left: 46px;
+  width: min(560px, calc(100% - 64px));
   max-width: none;
 }
 
@@ -314,26 +313,26 @@ button {
   margin: 0;
   color: #ffe16d;
   font-family: "Rye", "Georgia", serif;
-  font-size: clamp(58px, 6.7vw, 78px);
+  font-size: clamp(64px, 5.85vw, 112px);
   font-weight: 400;
-  line-height: 0.78;
+  line-height: 0.76;
   text-transform: uppercase;
   -webkit-text-stroke: 2px #fff2a5;
   paint-order: stroke fill;
   text-shadow:
-    3px 3px 0 #895322,
-    6px 6px 0 #3a1c14,
-    10px 10px 0 rgba(18, 8, 18, 0.92),
-    0 0 8px rgba(255, 226, 103, 0.5);
+    3px 3px 0 #91602b,
+    7px 7px 0 #4c2a16,
+    12px 12px 0 rgba(18, 8, 18, 0.92),
+    0 0 9px rgba(255, 226, 103, 0.48);
 }
 
 .hero-title {
   display: block;
   width: fit-content;
-  margin: 26px 0 0 102px;
+  margin: 25px 0 0 139px;
   color: #fff2c9;
   font-family: "Rye", "Georgia", serif;
-  font-size: clamp(31px, 3.2vw, 40px);
+  font-size: clamp(36px, 3.05vw, 58px);
   font-weight: 400;
   line-height: 0.9;
   text-transform: uppercase;
@@ -348,21 +347,21 @@ button {
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 14px;
-  margin-left: -18px;
-  margin-top: 27px;
+  gap: 15px;
+  margin-left: -22px;
+  margin-top: 26px;
 }
 
 .primary-cta,
 .ghost-cta {
-  min-width: 168px;
-  min-height: 40px;
+  min-width: 206px;
+  min-height: 50px;
   border-radius: 0;
   text-transform: uppercase;
   letter-spacing: 0;
   cursor: pointer;
   font-family: "Press Start 2P", monospace;
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 400;
   line-height: 1;
   text-shadow:
@@ -381,7 +380,7 @@ button {
 }
 
 .ghost-cta {
-  min-width: 170px;
+  min-width: 207px;
   border: 2px solid #ff2f8e;
   color: #fff6ff;
   background: rgba(32, 11, 37, 0.34);

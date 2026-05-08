@@ -149,15 +149,13 @@ function renderShell() {
       <div class="artifact-card">
         <header class="top-menu" aria-label="Primary navigation">
           <nav class="nav-links">
-            <button type="button">FEATURES</button>
-            <button type="button">EXAMPLES</button>
-            <button type="button" data-target-route="docs">DOCS</button>
-            <button type="button">PLAYGROUND</button>
+            <button type="button">WORLD</button>
+            <button type="button">ADVENTURE</button>
+            <button type="button">CRAFTING</button>
+            <button type="button">MYSTERIES</button>
             <button type="button">COMMUNITY</button>
           </nav>
-          <a class="github-button" href="https://github.com/pixijs/pixijs" target="_blank" rel="noreferrer">
-            GITHUB
-          </a>
+          <button class="github-button" type="button">WISHLIST</button>
         </header>
 
         <main class="page-stack">
@@ -167,10 +165,10 @@ function renderShell() {
               <p class="hero-title">VALLEY</p>
               <div class="hero-actions">
                 <button class="primary-cta" type="button" data-target-route="docs">
-                  GET STARTED
+                  ENTER VALLEY
                 </button>
                 <button class="ghost-cta" type="button" data-target-route="docs">
-                  VIEW EXAMPLES
+                  EXPLORE LORE
                 </button>
               </div>
             </div>
