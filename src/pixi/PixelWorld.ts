@@ -3,7 +3,7 @@ import { Assets, Container, Sprite, Texture } from "pixi.js";
 import type { RouteName } from "../ui/types";
 
 const assetPath = (path: string) => `${import.meta.env.BASE_URL}${path}`;
-const HERO_BACKGROUND = assetPath("assets/hero-background.png");
+const HERO_BACKGROUND = assetPath("assets/hero-background-v2.png");
 const DOCS_BACKGROUND = assetPath("assets/second-back.png");
 
 export class PixelWorld {
