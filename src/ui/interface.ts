@@ -172,12 +172,12 @@ function renderShell() {
                 </button>
               </div>
             </div>
-            <div class="hero-orbit" aria-hidden="true">
-              <span></span><span></span><span></span>
-            </div>
           </section>
 
           <section class="page page-docs" aria-label="Magical background reveal">
+            <button class="docs-back-button" type="button" data-target-route="hero" aria-label="Retour à l'accueil">
+              <span aria-hidden="true">&larr;</span> BACK
+            </button>
             <button class="play-now-button" type="button">PLAY NOW</button>
           </section>
         </main>

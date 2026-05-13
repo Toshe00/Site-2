@@ -46,33 +46,17 @@ async function bootstrap() {
         shell.captureRoute(targetRoute),
       ]);
 
-      const shouldCastSpell =
-        fromRoute === "hero" && targetRoute === "docs" && impactPoint;
+      shell.setTransitioning(true);
 
-      if (shouldCastSpell) {
-        await pixiStage.playSpellReveal({
-          fromCanvas,
-          toCanvas,
-          rect: shellRect,
-          direction,
-          impactPoint,
-          onImpact: () => shell.setTransitioning(true),
-          reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)")
-            .matches,
-        });
-      } else {
-        shell.setTransitioning(true);
-
-        await pixiStage.playPageTransition({
-          fromCanvas,
-          toCanvas,
-          rect: shellRect,
-          direction,
-          impactPoint,
-          reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)")
-            .matches,
-        });
-      }
+      await pixiStage.playPageTransition({
+        fromCanvas,
+        toCanvas,
+        rect: shellRect,
+        direction,
+        impactPoint,
+        reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)")
+          .matches,
+      });
 
       shell.setRoute(targetRoute);
       pixiStage.setRoute(targetRoute);

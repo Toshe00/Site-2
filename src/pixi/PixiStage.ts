@@ -12,7 +12,6 @@ interface TransitionOptions {
   rect: DOMRect;
   direction: number;
   impactPoint?: ClientPoint;
-  onImpact?: () => void;
   reducedMotion: boolean;
 }
 
@@ -29,7 +28,6 @@ export class PixiStage {
   private readonly world = new PixelWorld();
   private readonly fragments = new PixelFragments();
   private readonly transitionPass = new TransitionPass();
-  private readonly sceneTransitionPass = new TransitionPass();
   private rendererPreference: RendererPreference = "webgl";
 
   constructor(private readonly mount: HTMLElement) {}
@@ -74,10 +72,8 @@ export class PixiStage {
     await this.world.init();
 
     this.rootLayer.addChild(this.world.container);
-    this.rootLayer.addChild(this.sceneTransitionPass.mesh);
     this.rootLayer.addChild(this.fragments.container);
     this.rootLayer.addChild(this.transitionPass.mesh);
-    this.sceneTransitionPass.mesh.zIndex = 2;
 
     this.world.resize(this.app.screen.width, this.app.screen.height);
 
@@ -86,7 +82,6 @@ export class PixiStage {
       this.world.update(deltaMS);
       this.fragments.update(deltaMS);
       this.transitionPass.update(deltaMS);
-      this.sceneTransitionPass.update(deltaMS);
     });
 
     window.addEventListener("resize", () => {
@@ -109,50 +104,6 @@ export class PixiStage {
     this.transitionPass.hide();
   }
 
-  async playSpellReveal(options: TransitionOptions & { impactPoint: ClientPoint }) {
-    let revealPromise: Promise<unknown> = Promise.resolve();
-
-    await this.world.castSpell({
-      impactPoint: options.impactPoint,
-      reducedMotion: options.reducedMotion,
-      onImpact: () => {
-        options.onImpact?.();
-        this.shake(options.reducedMotion);
-
-        const { fromTexture, toTexture } = this.world.createRevealTextures(
-          this.app.renderer,
-        );
-        this.world.setRevealMode(true);
-
-        this.sceneTransitionPass.prepareTextures(
-          fromTexture,
-          toTexture,
-          options.rect,
-          options.direction,
-          options.impactPoint,
-        );
-        this.transitionPass.prepare(
-          options.fromCanvas,
-          options.toCanvas,
-          options.rect,
-          options.direction,
-          options.impactPoint,
-        );
-        this.fragments.burstAt(options.impactPoint, options.rect, options.direction);
-
-        revealPromise = Promise.all([
-          this.sceneTransitionPass.play(options.reducedMotion),
-          this.transitionPass.play(options.reducedMotion),
-        ]);
-      },
-    });
-
-    await revealPromise;
-    this.sceneTransitionPass.hide();
-    this.transitionPass.hide();
-    this.world.setRevealMode(false);
-  }
-
   setRoute(route: RouteName) {
     this.world.setRoute(route);
     gsap.to(this.rootLayer, {
@@ -165,19 +116,6 @@ export class PixiStage {
 
   setSceneRect(rect: DOMRect) {
     this.world.setSceneRect(rect);
-  }
-
-  private shake(reducedMotion: boolean) {
-    if (reducedMotion) {
-      return;
-    }
-
-    gsap
-      .timeline()
-      .to(this.rootLayer, { x: -4, y: 2, duration: 0.05, ease: "none" })
-      .to(this.rootLayer, { x: 4, y: -3, duration: 0.06, ease: "none" })
-      .to(this.rootLayer, { x: -2, y: 1, duration: 0.06, ease: "none" })
-      .to(this.rootLayer, { x: 0, y: 0, duration: 0.1, ease: "power2.out" });
   }
 
   private getRendererPreferences(): RendererPreference[] {
