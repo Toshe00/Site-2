@@ -98,7 +98,12 @@ export class PixiStage {
       options.impactPoint,
     );
 
-    this.fragments.burst(options.rect, options.direction);
+    this.fragments.burst(
+      options.rect,
+      options.direction,
+      options.fromCanvas,
+      options.impactPoint,
+    );
 
     await this.transitionPass.play(options.reducedMotion);
     this.transitionPass.hide();

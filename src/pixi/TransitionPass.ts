@@ -9,6 +9,12 @@ import { gsap } from "gsap";
 
 import { fragmentGL, transitionWGSL, vertexGL } from "../shaders/transition";
 
+function clamp(value: number, min: number, max: number): number {
+  if (value < min) return min;
+  if (value > max) return max;
+  return value;
+}
+
 type TransitionUniforms = {
   uProgress: number;
   uTime: number;
@@ -32,10 +38,10 @@ export class TransitionPass {
     {
       uProgress: { value: 0, type: "f32" },
       uTime: { value: 0, type: "f32" },
-      uNoiseAmount: { value: 0.46, type: "f32" },
-      uPixelSize: { value: 10, type: "f32" },
+      uNoiseAmount: { value: 0, type: "f32" },
+      uPixelSize: { value: 36, type: "f32" },
       uDirection: { value: 1, type: "f32" },
-      uAberration: { value: 0.003, type: "f32" },
+      uAberration: { value: 0, type: "f32" },
       uResolution: { value: new Float32Array([2, 2]), type: "vec2<f32>" },
       uPointer: { value: new Float32Array([0.5, 0.5]), type: "vec2<f32>" },
     },
@@ -113,23 +119,30 @@ export class TransitionPass {
     this.setRect(rect);
 
     const uniforms = this.uniforms.uniforms as TransitionUniforms;
-    uniforms.uProgress = 0;
-    uniforms.uNoiseAmount = 0.54;
-    uniforms.uPixelSize = 8;
-    uniforms.uDirection = direction;
-    uniforms.uAberration = 0.004;
-    uniforms.uResolution[0] = fromTexture.width;
-    uniforms.uResolution[1] = fromTexture.height;
-    uniforms.uPointer[0] = impactPoint
-      ? (impactPoint.x - rect.left) / rect.width
-      : direction > 0
+    const rectWidth = Number(rect.width) || 1;
+    const rectHeight = Number(rect.height) || 1;
+    const texWidth = Number(fromTexture.width) || 1;
+    const texHeight = Number(fromTexture.height) || 1;
+    const dir = Number.isFinite(direction) ? Number(direction) : 1;
+
+    const rawPointerX = impactPoint
+      ? (Number(impactPoint.x) - Number(rect.left)) / rectWidth
+      : dir > 0
         ? 0.52
         : 0.42;
-    uniforms.uPointer[1] = impactPoint
-      ? (impactPoint.y - rect.top) / rect.height
+    const rawPointerY = impactPoint
+      ? (Number(impactPoint.y) - Number(rect.top)) / rectHeight
       : 0.48;
-    uniforms.uPointer[0] = gsap.utils.clamp(0.02, 0.98, uniforms.uPointer[0]);
-    uniforms.uPointer[1] = gsap.utils.clamp(0.02, 0.98, uniforms.uPointer[1]);
+
+    uniforms.uProgress = 0;
+    uniforms.uNoiseAmount = 0;
+    uniforms.uPixelSize = 36;
+    uniforms.uDirection = dir;
+    uniforms.uAberration = 0;
+    uniforms.uResolution[0] = texWidth;
+    uniforms.uResolution[1] = texHeight;
+    uniforms.uPointer[0] = clamp(Number.isFinite(rawPointerX) ? rawPointerX : 0.5, 0.02, 0.98);
+    uniforms.uPointer[1] = clamp(Number.isFinite(rawPointerY) ? rawPointerY : 0.5, 0.02, 0.98);
     this.uniforms.update();
 
     this.mesh.visible = true;
@@ -138,21 +151,30 @@ export class TransitionPass {
 
   play(reducedMotion: boolean) {
     const uniforms = this.uniforms.uniforms as TransitionUniforms;
-    const duration = reducedMotion ? 1.55 : 2.85;
+    const duration = reducedMotion ? 1.2 : 2.2;
 
     return new Promise<void>((resolve) => {
-      this.timeline = gsap.timeline({
-        defaults: { ease: "power2.out" },
-        onUpdate: () => this.uniforms.update(),
-        onComplete: () => {
-          uniforms.uProgress = 1;
-          this.uniforms.update();
-          resolve();
-        },
-      });
+      try {
+        this.timeline = gsap.timeline({
+          onUpdate: () => {
+            try {
+              this.uniforms.update();
+            } catch (error) {
+              console.error("Transition uniform update error:", error);
+            }
+          },
+          onComplete: () => {
+            uniforms.uProgress = 1;
+            try {
+              this.uniforms.update();
+            } catch (error) {
+              console.error("Transition final update error:", error);
+            }
+            resolve();
+          },
+        });
 
-      this.timeline
-        .to(
+        this.timeline.to(
           uniforms,
           {
             uProgress: 1,
@@ -160,28 +182,11 @@ export class TransitionPass {
             ease: "power1.inOut",
           },
           0,
-        )
-        .to(
-          uniforms,
-          {
-            uPixelSize: reducedMotion ? 7 : 12,
-            uNoiseAmount: reducedMotion ? 0.3 : 0.72,
-            duration: duration * 0.5,
-            ease: "power2.out",
-          },
-          0,
-        )
-        .to(
-          uniforms,
-          {
-            uPixelSize: 5,
-            uNoiseAmount: 0.22,
-            uAberration: 0.0009,
-            duration: duration * 0.48,
-            ease: "power2.out",
-          },
-          duration * 0.56,
         );
+      } catch (error) {
+        console.error("Transition play error:", error);
+        resolve();
+      }
     });
   }
 

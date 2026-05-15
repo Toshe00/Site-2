@@ -1,79 +1,78 @@
 import "./styles.css";
 
-import { PixiStage } from "./pixi/PixiStage";
 import { createInterface } from "./ui/interface";
-import type { RouteName } from "./ui/types";
 
 async function bootstrap() {
-  const appRoot = document.querySelector<HTMLElement>("#app");
   const uiRoot = document.querySelector<HTMLElement>("#ui-root");
 
-  if (!appRoot || !uiRoot) {
+  if (!uiRoot) {
     throw new Error("Missing app roots.");
   }
 
-  const pixiStage = new PixiStage(appRoot);
-  await pixiStage.init();
-
   const shell = createInterface(uiRoot);
-  pixiStage.setRoute(shell.route);
-  pixiStage.setSceneRect(shell.getShellRect());
+  shell.setRoute(shell.route);
 
-  window.addEventListener("resize", () => {
-    pixiStage.setSceneRect(shell.getShellRect());
-  });
+  setupScrollProgress();
+}
 
-  let isTransitioning = false;
+/**
+ * Drives CSS custom properties from scroll:
+ *   --scroll-y           absolute scroll offset in px (number, unitless)
+ *   --world-progress     0..1 ramp tied to the hero → world transition zone
+ *   --adventure-progress 0..1 ramp tied to the world → adventure transition zone
+ *
+ * Reading these in CSS lets all parallax/opacity tweaks happen on the
+ * compositor without per-frame JS layout.
+ */
+function setupScrollProgress() {
+  const docEl = document.documentElement;
+  const adventureSection = document.getElementById("adventure");
+  let frame = 0;
 
-  const changeRoute = async (
-    targetRoute: RouteName,
-    impactPoint?: { x: number; y: number },
-  ) => {
-    if (isTransitioning || targetRoute === shell.route) {
-      return;
+  const update = () => {
+    frame = 0;
+    const scrollY = window.scrollY || window.pageYOffset || 0;
+    const vh = window.innerHeight || 1;
+    /* hero → world: 0..1 over the first ~0.85 of a viewport */
+    const worldProgress = clamp(scrollY / (vh * 0.85), 0, 1);
+
+    /* world → adventure: ramps as the adventure section enters the viewport */
+    let adventureProgress = 0;
+    if (adventureSection) {
+      const rect = adventureSection.getBoundingClientRect();
+      /* progress = 0 when adv-top is at viewport bottom,
+         progress = 1 when adv-top is 15% from viewport top */
+      adventureProgress = clamp(
+        (vh - rect.top) / (vh * 0.85),
+        0,
+        1,
+      );
     }
 
-    isTransitioning = true;
-    shell.setBusy(true);
-
-    const fromRoute = shell.route;
-    const direction = targetRoute === "docs" ? 1 : -1;
-    const shellRect = shell.getShellRect();
-
-    try {
-      const [fromCanvas, toCanvas] = await Promise.all([
-        shell.captureRoute(fromRoute),
-        shell.captureRoute(targetRoute),
-      ]);
-
-      shell.setTransitioning(true);
-
-      await pixiStage.playPageTransition({
-        fromCanvas,
-        toCanvas,
-        rect: shellRect,
-        direction,
-        impactPoint,
-        reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)")
-          .matches,
-      });
-
-      shell.setRoute(targetRoute);
-      pixiStage.setRoute(targetRoute);
-    } finally {
-      shell.setTransitioning(false);
-      shell.setBusy(false);
-      isTransitioning = false;
-    }
+    docEl.style.setProperty("--scroll-y", String(scrollY));
+    docEl.style.setProperty("--world-progress", worldProgress.toFixed(4));
+    docEl.style.setProperty(
+      "--adventure-progress",
+      adventureProgress.toFixed(4),
+    );
   };
 
-  shell.onNavigate((targetRoute: RouteName, point) => {
-    void changeRoute(targetRoute, point);
-  });
+  const onScroll = () => {
+    if (frame) {
+      return;
+    }
+    frame = window.requestAnimationFrame(update);
+  };
 
-  shell.onHeroAttack((point) => {
-    void changeRoute("docs", point);
-  });
+  update();
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll, { passive: true });
+}
+
+function clamp(value: number, min: number, max: number) {
+  if (value < min) return min;
+  if (value > max) return max;
+  return value;
 }
 
 bootstrap().catch((error) => {
